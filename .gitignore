@@ -28,3 +28,11 @@ build/
 tmp/
 temp/
 *.tmp
+
+# Fork maintenance
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+upstream-review-report.md
+dependency-freshness-report.md

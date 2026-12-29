@@ -25,3 +25,12 @@ This repository contains **GSAP (GreenSock Animation Platform) skills** for AI c
 
 - [Agent Skills specification](https://agentskills.io/specification.md)
 - [skills CLI (discovery, install)](https://github.com/vercel-labs/skills)
+
+## Fork Maintenance (SanHsien/gsap-skills)
+
+- Default push/PR target: `SanHsien/gsap-skills` only (never push or open PRs to `greensock/gsap-skills` without explicit permission).
+- Leave upstream `examples/nuxt/package.json` untouched and never run `npm install` in fork CI.
+- Local verification: `pwsh -NoProfile -File tools/dev_check.ps1` (runs `tools/check_links.py` and `tests_fork`).
+- Roadmap single source of truth: [`ROADMAP.md`](ROADMAP.md).
+- Upstream tracking: `python tools/check_upstream_updates.py --strict` against `tools/upstream_baseline.json`.
+
