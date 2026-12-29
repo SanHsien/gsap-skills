@@ -76,6 +76,9 @@ def check_document(path: Path, root: Path = ROOT) -> list[str]:
 
 
 def main(root: Path = ROOT) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     documents = iter_documents(root)
     if not documents:
         print("找不到任何維護用 Markdown 檔")
