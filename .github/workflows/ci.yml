@@ -5,9 +5,14 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -23,6 +28,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python
@@ -32,6 +38,9 @@ jobs:
 
       - name: Check maintenance links
         run: python tools/check_links.py
+
+      - name: Check divergence registry
+        run: python tools/check_divergence.py
 
       - name: Fork contract tests
         run: python -m unittest discover -s tests_fork -v

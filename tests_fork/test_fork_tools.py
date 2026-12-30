@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_tool(name: str):
+    path = ROOT / "tools" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class ForkContractTest(unittest.TestCase):
@@ -40,6 +51,29 @@ class ForkContractTest(unittest.TestCase):
         self.assertRegex(str(data["reviewed_through"]), r"^[0-9a-fA-F]{40}$")
         self.assertTrue((ROOT / data["decision_log"]).is_file())
 
+    def test_check_links_accepts_valid_and_flags_missing_or_escaping(self) -> None:
+        mod = _load_tool("check_links")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "target.md").write_text("# Target\n", encoding="utf-8")
+            good = root / "good.md"
+            good.write_text("[ok](target.md) [ext](https://example.com) [sec](#h)\n", encoding="utf-8")
+            self.assertEqual(mod.check_document(good, root), [])
+            bad = root / "bad.md"
+            bad.write_text("[miss](none.md) [esc](../out.md)\n", encoding="utf-8")
+            problems = mod.check_document(bad, root)
+            self.assertEqual(len(problems), 2)
+
+    def test_check_divergence_enforces_exact_registry_and_5_columns(self) -> None:
+        mod = _load_tool("check_divergence")
+        missing, stale = mod.compare({"a.py", "b.py"}, {"b.py", "c.py"})
+        self.assertEqual(missing, {"a.py"})
+        self.assertEqual(stale, {"c.py"})
+        good_doc = "| `a.py` | 1 | 2 | 3 | 4 |\n"
+        self.assertEqual(mod.malformed_rows(good_doc), [])
+        bad_doc = "| `a.py` | 1 | 2 | 3 |\n"
+        self.assertEqual(len(mod.malformed_rows(bad_doc)), 1)
+
     def test_governance_files_and_no_upstream_pr_rule_present(self) -> None:
         required = [
             "AGENTS.md",
@@ -49,8 +83,15 @@ class ForkContractTest(unittest.TestCase):
             "CONTRIBUTING.md",
             "SECURITY.md",
             "REVIEW.md",
+            "CODE_OF_CONDUCT.md",
             "README.md",
             "README.en.md",
+            ".gitattributes",
+            ".editorconfig",
+            "pyproject.toml",
+            ".github/ISSUE_TEMPLATE/config.yml",
+            ".github/pull_request_template.md",
+            "tools/check_divergence.py",
             "docs/DECISIONS.md",
             "docs/DEVELOPMENT.md",
             "docs/UPSTREAM.md",
