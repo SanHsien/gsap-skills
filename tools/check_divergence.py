@@ -79,6 +79,7 @@ def run_git(args: list[str], repo_dir: Path) -> subprocess.CompletedProcess[str]
     return subprocess.run(
         ["git", *args],
         cwd=repo_dir,
+        check=False,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -166,10 +167,7 @@ def _column_count(row: str) -> int:
     """Cells in a GFM table row, counting the way GFM counts them."""
     without_escapes = _ESCAPE_PAIR_RE.sub("", row.strip())
     # The leading pipe is required; the trailing one is optional in GFM.
-    if without_escapes.startswith("|"):
-        without_escapes = without_escapes[1:]
-    if without_escapes.endswith("|"):
-        without_escapes = without_escapes[:-1]
+    without_escapes = without_escapes.removeprefix("|").removesuffix("|")
     return len(without_escapes.split("|"))
 
 
@@ -224,8 +222,10 @@ def render_report(
 ) -> str:
     lines = [
         f"Base commit: {base_sha[:7]}",
-        f"{len(divergent)} upstream file(s) diverge from the baseline; "
-        f"{len(registered)} registered in docs/DIVERGENCE.md.",
+        (
+            f"{len(divergent)} upstream file(s) diverge from the baseline; "
+            f"{len(registered)} registered in docs/DIVERGENCE.md."
+        ),
     ]
     if changed_not_registered:
         lines.append("")
@@ -337,7 +337,7 @@ def main() -> int:
             )
         )
         if malformed:
-            print("")
+            print()
             print(
                 f"Rows with the wrong number of columns (need {REGISTRY_COLUMNS}: "
                 "上游檔案 | 上游原狀 | 本 fork 狀態 | 為什麼分岔 | 跟進上游時怎麼處理):"

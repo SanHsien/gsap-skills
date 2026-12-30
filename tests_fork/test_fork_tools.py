@@ -57,12 +57,44 @@ class ForkContractTest(unittest.TestCase):
             root = Path(tmp)
             (root / "target.md").write_text("# Target\n", encoding="utf-8")
             good = root / "good.md"
-            good.write_text("[ok](target.md) [ext](https://example.com) [sec](#h)\n", encoding="utf-8")
+            good.write_text(
+                "[ok](target.md) [ext](https://example.com) [sec](#h)\n"
+                "```markdown\n[fake](missing.md)\n```\n",
+                encoding="utf-8",
+            )
             self.assertEqual(mod.check_document(good, root), [])
             bad = root / "bad.md"
-            bad.write_text("[miss](none.md) [esc](../out.md)\n", encoding="utf-8")
+            bad.write_text("[miss](none.md) [esc](../out.md) ![img](nope.png)\n", encoding="utf-8")
             problems = mod.check_document(bad, root)
-            self.assertEqual(len(problems), 2)
+            self.assertEqual(len(problems), 3)
+
+    def test_check_links_main_passes_on_valid_temp_repo(self) -> None:
+        mod = _load_tool("check_links")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "README.md").write_text("[ref](other.md)\n", encoding="utf-8")
+            (root / "other.md").write_text("# Other\n", encoding="utf-8")
+            self.assertEqual(mod.main(root), 0)
+
+    def test_plugin_manifests_llms_and_skill_links_are_consistent(self) -> None:
+        manifests = [
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            ".cursor-plugin/plugin.json",
+            ".cursor-plugin/marketplace.json",
+        ]
+        parsed: dict[str, dict] = {}
+        for rel in manifests:
+            parsed[rel] = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+        logo = parsed[".cursor-plugin/plugin.json"]["logo"]
+        self.assertTrue((ROOT / logo).is_file(), f"missing plugin logo: {logo}")
+
+        llms_text = (ROOT / "skills" / "llms.txt").read_text(encoding="utf-8")
+        mod = _load_tool("check_links")
+        for skill_dir in sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir()):
+            self.assertIn(skill_dir.name, llms_text, f"{skill_dir.name} missing from skills/llms.txt")
+            skill_md = skill_dir / "SKILL.md"
+            self.assertEqual(mod.check_document(skill_md, ROOT), [], f"broken link in {skill_md}")
 
     def test_check_divergence_enforces_exact_registry_and_5_columns(self) -> None:
         mod = _load_tool("check_divergence")
