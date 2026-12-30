@@ -53,8 +53,7 @@ gsap.to(scrollContainer, { duration: 1, scrollTo: { x: "max" } });
 
 | Option | Description |
 |--------|-------------|
-| `x`, `y` | Target scroll position (number), or `"max"` for maximum |
-| `element` | Selector or element to scroll to (for scroll-into-view) |
+| `x`, `y` | Target scroll position: a number, `"max"` for maximum, or a selector/element to scroll to (e.g. `y: "#section"`) |
 | `offsetX`, `offsetY` | Offset in pixels from the target position |
 
 ### ScrollSmoother
@@ -91,8 +90,8 @@ Flip.from(state, { duration: 0.5, ease: "power2.inOut" });
 | Option | Description |
 |--------|-------------|
 | `absolute` | Use `position: absolute` during the flip (default: `false`) |
-| `nested` | When true, only the first level of children is measured (better for nested transforms) |
-| `scale` | When true, scale elements to fit (avoids stretch); default `true` |
+| `nested` | Set to true when both a container and its children are Flip targets, so the children's offsets don't compound with the container's movement |
+| `scale` | When true, animate `scaleX`/`scaleY` instead of `width`/`height`; default `false` |
 | `simple` | When true, only position/scale are animated (faster, less accurate) |
 | `duration`, `ease` | Standard tween options |
 
@@ -167,7 +166,7 @@ Observer.create({
 | `target` | Element or selector to observe |
 | `onUp`, `onDown`, `onLeft`, `onRight` | Callbacks when swipe/scroll passes tolerance in that direction |
 | `tolerance` | Pixels before direction is detected; default 10 |
-| `type` | `"touch"`, `"pointer"`, or `"wheel"` (default: `"touch,pointer"`) |
+| `type` | Any of `"wheel"`, `"touch"`, `"pointer"`, `"scroll"`, comma-separated (default: `"wheel,touch,pointer"`) |
 
 ## Text
 

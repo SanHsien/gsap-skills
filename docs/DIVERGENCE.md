@@ -11,3 +11,10 @@
 | `README.md` | 上游英文 README。 | 改寫為繁體中文入口，連至 `README.en.md`、`FORK.md`、`REVIEW.md` 與驗證指令。 | 公開入口統一為繁體中文，保留上游原文於 `README.en.md`。 | 上游改 `README.md` 時，新產品內容同步貼至 `README.en.md`，並視需要摘要更新繁中入口。 |
 | `README.en.md` | 不存在於此路徑；原文位於上游 `README.md`。 | 以 `git mv` 自上游 `README.md` 移入並保留原文（由 `RENAME_ALIASES` 追蹤）。 | 完整保留上游英文原文以便後續比對同步。 | 上游更新 `README.md` 時同步貼入本檔。 |
 | `examples/react/package.json` | 上游基準 `aed9cfd` 之 React 範例套件版本宣告。 | `8f11aed` 將 `vite` 升至修補版 `6.4.6`（解決既有漏洞）。 | 啟用 Dependabot 告警後修補高風險範例依賴；CI 仍不對 `examples/*` 執行 `npm install`。 | 上游升到相同或更新版 `vite` 時採用上游版本並刪除此列。 |
+| `skills/gsap-scrolltrigger/SKILL.md` | `refreshPriority` 寫成數字小的先更新；橫向捲動範例用了不存在的 `Max.max`，單位也不對。 | 改成數字大的先更新；範例改用像素位移 `x`，捲動長度跟著內容寬度，並補上 `scrub: true`。 | 照原文寫會得到相反順序或直接報錯（上游 issue #15、#18、#20）。 | 上游修好同一處時改用上游版本並刪除此列。 |
+| `skills/gsap-timeline/SKILL.md` | 把 `">"` 寫成預設位置。 | 說明預設是接在整條時間軸的結尾。 | 動畫有重疊時，兩者的開始時間不同（上游 issue #21）。 | 同上。 |
+| `skills/gsap-plugins/SKILL.md` | `Flip` 的 `scale` 寫成預設開啟、`nested` 說明不符；`Observer` 的預設類型漏了滾輪；`scrollTo` 列了不存在的 `element`。 | 四處都改成和套件原始碼一致。 | 照原文寫，選項不會生效或行為相反（上游 PR #19 指出）。 | 同上。 |
+| `skills/gsap-frameworks/SKILL.md` | `type Plugins` 宣告兩次。 | 只留一次。 | TypeScript 會拒絕重複宣告（上游 issue #23）。 | 同上。 |
+| `examples/nuxt/app/composables/useGSAP.ts` | 同一個重複宣告。 | 只留一次。 | 同上。 | 同上。 |
+| `examples/nuxt/app/pages/index.vue` | 清理動畫寫在 `onMounted`。 | 改成 `onUnmounted`。 | 原本離開頁面時不會清理（上游 issue #23）。 | 同上。 |
+| `examples/vue/main.js` | 匯入 `./App.vue`，但檔名是 `app.vue`。 | 匯入改成 `./app.vue`。 | 檔名大小寫不一致，在區分大小寫的環境會找不到檔案。 | 上游改檔名或匯入時採用上游版本並刪除此列。 |

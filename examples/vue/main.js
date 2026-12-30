@@ -1,7 +1,7 @@
 import { createApp } from "vue";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import App from "./App.vue";
+import App from "./app.vue";
 
 // Register all the GSAP Plugins you want only once at this top level file
 gsap.registerPlugin(ScrollTrigger);

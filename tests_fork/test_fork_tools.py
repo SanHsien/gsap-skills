@@ -135,6 +135,28 @@ class ForkContractTest(unittest.TestCase):
         rule = (ROOT / ".cursor" / "rules" / "no-upstream-pr.mdc").read_text(encoding="utf-8")
         self.assertIn("SanHsien/gsap-skills", rule)
 
+    def test_corrected_guidance_is_not_lost_on_upstream_sync(self) -> None:
+        # Each of these was wrong upstream at aed9cfd and checked against gsap 3.15.0.
+        def read(rel: str) -> str:
+            return (ROOT / rel).read_text(encoding="utf-8")
+
+        scroll = read("skills/gsap-scrolltrigger/SKILL.md")
+        self.assertNotIn("Max.max", scroll.replace("Math.max", ""))
+        self.assertNotIn("Lower = refreshed first", scroll)
+        self.assertNotIn("= lower number", scroll)
+        self.assertNotIn("animation ends (default)", read("skills/gsap-timeline/SKILL.md"))
+        plugins = read("skills/gsap-plugins/SKILL.md")
+        self.assertNotIn("| `element` |", plugins)
+        self.assertNotIn("(avoids stretch); default `true`", plugins)
+        self.assertIn('default: `"wheel,touch,pointer"`', plugins)
+        for rel in ("skills/gsap-frameworks/SKILL.md", "examples/nuxt/app/composables/useGSAP.ts"):
+            self.assertEqual(len(re.findall(r"^type Plugins\b", read(rel), re.M)), 1, rel)
+        self.assertIn("onUnmounted(() => {", read("examples/nuxt/app/pages/index.vue"))
+        vue_entry = re.search(r'from "\./(\w+\.vue)"', read("examples/vue/main.js"))
+        assert vue_entry is not None
+        names = [p.name for p in (ROOT / "examples" / "vue").iterdir()]
+        self.assertIn(vue_entry.group(1), names)
+
 
 if __name__ == "__main__":
     unittest.main()
